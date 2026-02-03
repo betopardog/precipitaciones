@@ -1,29 +1,22 @@
 # 🚀 Guía de Despliegue en Vercel
 
-## Requisitos Previos
+## ✅ Estado: LISTO PARA DESPLEGAR
 
-1. Cuenta en [Vercel](https://vercel.com)
-2. Cuenta en [GitHub](https://github.com) (opcional pero recomendado)
-3. Repositorio Git con el código
+La aplicación está configurada y lista para Vercel.
 
 ---
 
 ## Paso 1: Subir Código a GitHub
 
 ```bash
-# Inicializar repositorio (si no existe)
+# En la carpeta del proyecto (C:\precipitaciones)
 git init
-
-# Agregar archivos
 git add .
+git commit -m "Sistema de Precipitaciones - Listo para Vercel"
 
-# Crear commit
-git commit -m "Preparado para Vercel"
-
-# Conectar con GitHub (crear repo primero en GitHub)
+# Crear repositorio en GitHub y conectar
 git remote add origin https://github.com/TU_USUARIO/precipitaciones.git
-
-# Subir código
+git branch -M main
 git push -u origin main
 ```
 
@@ -31,116 +24,105 @@ git push -u origin main
 
 ## Paso 2: Crear Proyecto en Vercel
 
-1. Ve a [vercel.com/new](https://vercel.com/new)
+1. Ve a **[vercel.com/new](https://vercel.com/new)**
 2. Conecta tu cuenta de GitHub
 3. Selecciona el repositorio `precipitaciones`
-4. Click en **"Import"**
+4. **NO hagas deploy todavía** - primero configura el storage
 
 ---
 
-## Paso 3: Configurar Vercel Postgres
+## Paso 3: Configurar Neon Postgres (Recomendado)
 
-1. En el dashboard de Vercel, ve a **Storage**
-2. Click en **"Create Database"**
-3. Selecciona **"Postgres"**
-4. Nombra tu base de datos: `precipitaciones-db`
-5. Click en **"Create"**
-6. En la pestaña **".env.local"**, copia las variables
-7. Vercel agregará automáticamente `DATABASE_URL` y `POSTGRES_*`
+> ⚠️ Vercel Postgres está deprecado. Usa **Neon** en su lugar.
+
+1. Ve a **[neon.tech](https://neon.tech)** y crea una cuenta
+2. Crea un nuevo proyecto: `precipitaciones`
+3. Copia la **Connection String**
+4. En Vercel, ve a **Settings > Environment Variables**
+5. Agrega: `DATABASE_URL` = `tu_connection_string_de_neon`
 
 ---
 
-## Paso 4: Configurar Vercel Blob (Almacenamiento de Imágenes)
+## Paso 4: Configurar Vercel Blob
 
-1. En el dashboard de Vercel, ve a **Storage**
-2. Click en **"Create Database"**
-3. Selecciona **"Blob"**
-4. Nombra tu storage: `precipitaciones-images`
-5. Click en **"Create"**
-6. Vercel agregará automáticamente `BLOB_READ_WRITE_TOKEN`
+1. En Vercel Dashboard, ve a **Storage**
+2. Click en **"Create"** > **"Blob"**
+3. Nombra: `precipitaciones-images`
+4. Click **"Create"**
+5. Vercel agregará automáticamente `BLOB_READ_WRITE_TOKEN`
 
 ---
 
 ## Paso 5: Configurar Variables de Entorno
 
-Ve a **Settings > Environment Variables** y agrega:
+En Vercel **Settings > Environment Variables**, agrega:
 
-| Variable | Valor | Descripción |
-|----------|-------|-------------|
-| `NEXTAUTH_SECRET` | `openssl rand -base64 32` | Secreto para sesiones (genera uno nuevo) |
-| `NEXTAUTH_URL` | `https://tu-app.vercel.app` | URL de tu aplicación |
+| Variable | Valor | Notas |
+|----------|-------|-------|
+| `DATABASE_URL` | `postgres://...` | De Neon |
+| `NEXTAUTH_SECRET` | `genera_uno_seguro` | Usa: `openssl rand -base64 32` |
+| `NEXTAUTH_URL` | `https://tu-app.vercel.app` | Tu URL de Vercel |
 | `ADMIN_EMAIL` | `admin` | Usuario administrador |
-| `ADMIN_PASSWORD` | `TuContraseñaSegura123` | Contraseña del admin |
-| `MAX_UPLOAD_MB` | `10` | Tamaño máximo de archivos |
-
-**Nota:** `DATABASE_URL` y `BLOB_READ_WRITE_TOKEN` se agregan automáticamente.
+| `ADMIN_PASSWORD` | `TuPassword123!` | **Usa una contraseña segura** |
+| `MAX_UPLOAD_MB` | `10` | Límite de archivos |
 
 ---
 
-## Paso 6: Ejecutar Migraciones
+## Paso 6: Desplegar
 
-### Opción A: Desde Vercel CLI
+1. En Vercel, haz click en **"Deploy"**
+2. Espera a que termine el build (~2-3 minutos)
+3. Vercel ejecutará las migraciones automáticamente
 
+---
+
+## Paso 7: Crear Usuario Admin
+
+Después del primer despliegue, crea el admin:
+
+### Opción A: Usando la API (más fácil)
 ```bash
-# Instalar Vercel CLI
+curl -X POST https://tu-app.vercel.app/api/setup
+```
+
+### Opción B: Usando Vercel CLI
+```bash
 npm i -g vercel
-
-# Login
 vercel login
-
-# Vincular proyecto
 vercel link
-
-# Ejecutar migraciones
 vercel env pull .env.local
-npx prisma migrate deploy
 npx prisma db seed
 ```
 
-### Opción B: Desde la consola de Vercel
-
-1. Ve a **Settings > Functions**
-2. Usa la consola integrada para ejecutar:
-   ```
-   npx prisma migrate deploy
-   npx prisma db seed
-   ```
-
 ---
 
-## Paso 7: Desplegar
+## 🎉 ¡Listo!
 
-1. En Vercel, ve a **Deployments**
-2. Click en **"Redeploy"** o haz push a GitHub
-3. Espera a que termine el build
-4. ¡Tu aplicación estará disponible!
+Tu aplicación estará disponible en:
+- **https://tu-app.vercel.app**
+
+Credenciales:
+- Usuario: El valor de `ADMIN_EMAIL`
+- Contraseña: El valor de `ADMIN_PASSWORD`
 
 ---
 
 ## Variables de Entorno Completas
 
 ```env
-# Base de datos (automático con Vercel Postgres)
-DATABASE_URL="postgres://..."
-POSTGRES_URL="postgres://..."
-POSTGRES_PRISMA_URL="postgres://..."
-POSTGRES_URL_NO_SSL="postgres://..."
-POSTGRES_URL_NON_POOLING="postgres://..."
-POSTGRES_USER="..."
-POSTGRES_HOST="..."
-POSTGRES_PASSWORD="..."
-POSTGRES_DATABASE="..."
+# Base de datos Neon
+DATABASE_URL="postgres://user:pass@host/db?sslmode=require"
 
-# Blob Storage (automático con Vercel Blob)
+# Blob Storage (automático)
 BLOB_READ_WRITE_TOKEN="vercel_blob_..."
 
-# NextAuth (configurar manualmente)
-NEXTAUTH_SECRET="abc123..."
-NEXTAUTH_URL="https://precipitaciones-xxx.vercel.app"
+# NextAuth
+NEXTAUTH_SECRET="tu_secreto_32_caracteres_minimo"
+NEXTAUTH_URL="https://tu-app.vercel.app"
 
-# Aplicación (configurar manualmente)
+# Admin
 ADMIN_EMAIL="admin"
-ADMIN_PASSWORD="MiContraseñaSegura123"
+ADMIN_PASSWORD="MiPasswordSeguro123!"
 MAX_UPLOAD_MB="10"
 ```
 
@@ -148,57 +130,22 @@ MAX_UPLOAD_MB="10"
 
 ## Solución de Problemas
 
-### Error: Database connection failed
-- Verifica que `DATABASE_URL` esté configurado
-- Asegúrate de haber creado Vercel Postgres
-
-### Error: Blob upload failed
-- Verifica que `BLOB_READ_WRITE_TOKEN` esté configurado
-- Asegúrate de haber creado Vercel Blob
-
-### Error: NextAuth error
-- Verifica `NEXTAUTH_SECRET` y `NEXTAUTH_URL`
-- `NEXTAUTH_URL` debe ser la URL exacta de tu app
-
-### Error: Admin login failed
-- Ejecuta el seed: `npx prisma db seed`
-- Verifica `ADMIN_EMAIL` y `ADMIN_PASSWORD`
-
----
-
-## Comandos Útiles
-
-```bash
-# Ver logs
-vercel logs
-
-# Ver variables de entorno
-vercel env ls
-
-# Agregar variable de entorno
-vercel env add VARIABLE_NAME
-
-# Ejecutar comando en producción
-vercel --prod
-```
+| Error | Solución |
+|-------|----------|
+| Database connection failed | Verifica `DATABASE_URL` de Neon |
+| Blob upload failed | Verifica que creaste Vercel Blob |
+| NextAuth error | Verifica `NEXTAUTH_URL` sea exacto |
+| Admin login failed | Ejecuta `POST /api/setup` o seed |
+| Build failed | Revisa logs en Vercel Dashboard |
 
 ---
 
 ## Costos Estimados
 
-| Servicio | Plan Gratuito | Plan Pro |
-|----------|---------------|----------|
-| Vercel (App) | 100GB bandwidth | $20/mes |
-| Vercel Postgres | 256MB storage | $0.10/GB |
-| Vercel Blob | 1GB storage | $0.15/GB |
+| Servicio | Gratis | Pro |
+|----------|--------|-----|
+| Vercel | 100GB bandwidth | $20/mes |
+| Neon | 512MB DB | $19/mes |
+| Vercel Blob | 1GB | $0.15/GB |
 
-**Total estimado:** $0 - $25/mes dependiendo del uso.
-
----
-
-## Soporte
-
-Si tienes problemas:
-1. Revisa los logs en Vercel Dashboard
-2. Verifica las variables de entorno
-3. Asegúrate de que las migraciones se ejecutaron
+**Total:** $0 para uso básico, ~$40/mes para producción.
