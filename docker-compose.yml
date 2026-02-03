@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: precipitaciones
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      TZ: America/Bogota
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/precipitaciones?schema=public
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: dev_secret_simple_12345678901234567890
+      ADMIN_EMAIL: admin
+      ADMIN_PASSWORD: admin
+      MAX_UPLOAD_MB: 10
+      PRISMA_CLIENT_ENGINE_TYPE: binary
+      NODE_ENV: production
+      TZ: America/Bogota
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./storage:/app/storage
+
+volumes:
+  db_data:
